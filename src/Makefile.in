@@ -69,7 +69,7 @@ PCUNIT_DIR   := $(USDX_BUILD_DIR)/fpc-$(PPROCESSOR)-$(PPLATFORM)
 PCUNIT_FLAGS := -FU$(PCUNIT_DIR)
 
 # Directories added to the includes path
-PINC_FLAGS := -Fi$(USDX_LIB_DIR)/JEDI-SDL/SDL/Pas
+PINC_FLAGS :=
 
 ##
 # PFLAGS
@@ -88,6 +88,9 @@ PFLAGS_RELEASE ?= @PFLAGS_RELEASE@
 
 # Do not overwrite, just add extra flags
 PFLAGS_EXTRA   += @PFLAGS_EXTRA@
+
+PFLAGS_CPU := @PFLAGS_CPU@
+PFLAGS_MACOS_DEPLOYMENT_TARGET := @PFLAGS_MACOS_DEPLOYMENT_TARGET@
 
 # Default PFLAGS, used if PFLAGS/PFLAGS_* was not set by the user 
 # - Do not use -dDEBUG because it will enable unwanted features
@@ -133,10 +136,12 @@ LIBS       ?= @LIBS@
 LDFLAGS    ?= @LDFLAGS@
 linkflags  := $(LDFLAGS) $(sort $(LIBS))
 ifneq ($(linkflags),)
+ifneq ($(EXEEXT),.exe)
 PLINKFLAGS := -k"$(linkflags)"
 endif
+endif
 
-PFLAGS_ALL = $(PFLAGS) $(PDEFINES) $(PLINKFLAGS) $(PLDFLAGS) $(PINC_FLAGS) $(PUNIT_FLAGS) $(PCUNIT_FLAGS) $(PFLAGS_WINDOWS_GUI)
+PFLAGS_ALL = $(PFLAGS) $(PDEFINES) $(PLINKFLAGS) $(PLDFLAGS) $(PINC_FLAGS) $(PUNIT_FLAGS) $(PCUNIT_FLAGS) $(PFLAGS_CPU) $(PFLAGS_WINDOWS_GUI) $(PFLAGS_MACOS_DEPLOYMENT_TARGET)
 
 #################################################
 # USDX project config
@@ -147,14 +152,6 @@ USDX_PROJ := ultrastardx.dpr
 # name of executable
 USDX_BIN_NAME ?= ultrastardx$(EXEEXT)
 USDX_BIN := $(USDX_GAME_DIR)/$(USDX_BIN_NAME)
-
-#################################################
-# ProjectM
-#################################################
-
-PROJECTM_CWRAPPER_DIR := $(USDX_LIB_DIR)/projectM/cwrapper
-PROJECTM_CWRAPPER_LIB := $(PROJECTM_CWRAPPER_DIR)/libprojectM-cwrapper.a
-USE_PROJECTM_CWRAPPER := @USE_PROJECTM_CWRAPPER@
 
 #################################################
 # OpenCV
@@ -183,10 +180,6 @@ endif
 #################################################
 
 CWRAPPER_LIBS :=
-ifeq ($(USE_PROJECTM_CWRAPPER), yes)
-CWRAPPER_LIBS += $(PROJECTM_CWRAPPER_LIB)
-endif
-
 ifeq ($(USE_OPENCV_CWRAPPER), yes)
 CWRAPPER_LIBS += $(OPENCV_CWRAPPER_LIB)
 endif

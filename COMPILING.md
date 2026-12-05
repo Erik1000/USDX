@@ -4,9 +4,8 @@ For linking and running the game, the following libraries are also required:
 - SDL2, SDL2_image
 - FFmpeg 4.0-9.0
 - SQLite 3
-- [BASS](http://www.un4seen.com/bass.html)
 - some fonts like DejaVu
-- PortAudio
+- PortAudio (not on Windows, where SDL is used for audio input)
 - Lua 5.1, 5.2, 5.3, 5.4, or 5.5
 - OpenCV if you want webcam support
 - projectM 4,x if you want audio visualisation support
@@ -51,7 +50,10 @@ Optional libraries:
 * `--with-portaudio`: This is the default.
 * `--without-portaudio`: Use SDL audio input instead.
   This should support newer platforms like PulseAudio and PipeWire.
-  Might not be able to detect the number of channels correctly when used with PulseAudio.
+  Opens each micophone soundcard with its native channel count and sample rate (if SDL is >= 2.0.16).
+  With PulseAudio/PipeWire, channels beyond the first two only arrive separately
+  if the device's channel layout matches SDL's: for 4 channels: FL FR FC LFE with
+  SDL's pulseaudio driver, FL FR RL RR with its pipewire driver.
   Might fix issues experienced when using PortAudio on certain distributions.
 * `--with-opencv`: Enable webcam support with OpenCV. By default, configure
   auto-detects OpenCV 3+ and disables webcam support if OpenCV is not found.

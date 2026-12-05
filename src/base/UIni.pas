@@ -59,7 +59,6 @@ type
   PInputDeviceConfig = ^TInputDeviceConfig;
   TInputDeviceConfig = record
     Name:               string;  //**< Name of the input device
-    Input:              integer; //**< Index of the input source to use for recording
     Latency:            integer; //**< Latency in ms, or LATENCY_AUTODETECT for default
 
     {**
@@ -586,7 +585,7 @@ var
   IWebcamEffectTranslated:     array [0..10] of UTF8String;
 
   // Name
-  IPlayerTranslated:      array[0..(IMaxPlayerCount-1)] of UTF8String = ('Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5', 'Player 6', 'Player 7', 'Player 8', 'Player 9', 'Player 10', 'Player 11', 'Player 12');
+  IPlayerTranslated:      array[0..(IMaxPlayerCount-1)] of UTF8String;
 
   IRed:       array[0..255] of UTF8String;
   IGreen:     array[0..255] of UTF8String;
@@ -680,6 +679,12 @@ begin
     ULanguage.Language.ChangeLanguage(ILanguage[Params.Language])
   else
     ULanguage.Language.ChangeLanguage(ILanguage[Language]);
+
+  // Player names
+  for I := 0 to IMaxPlayerCount-1 do
+  begin
+    IPlayerTranslated[I] := ULanguage.Language.Translate('OPTION_VALUE_PLAYER') + ' ' + IntToStr(I + 1);
+  end;
 
   IDifficultyTranslated[0]            := ULanguage.Language.Translate('OPTION_VALUE_EASY');
   IDifficultyTranslated[1]            := ULanguage.Language.Translate('OPTION_VALUE_MEDIUM');
@@ -1165,7 +1170,6 @@ begin
       //   connected (e.g. singstar mics or USB-Audio devices).
       DeviceCfg := @InputDeviceConfig[High(InputDeviceConfig)];
       DeviceCfg.Name := IniFile.ReadString('Record', Format('DeviceName[%d]', [DeviceIndex]), '');
-      DeviceCfg.Input := IniFile.ReadInteger('Record', Format('Input[%d]', [DeviceIndex]), 0);
       DeviceCfg.Latency := IniFile.ReadInteger('Record', Format('Latency[%d]', [DeviceIndex]), LATENCY_AUTODETECT);
 
       // find the largest channel-number of the current device in the ini-file
@@ -1204,11 +1208,9 @@ var
 begin
   for DeviceIndex := 0 to High(InputDeviceConfig) do
   begin
-    // DeviceName and DeviceInput
+    // DeviceName
     IniFile.WriteString('Record', Format('DeviceName[%d]', [DeviceIndex+1]),
                         InputDeviceConfig[DeviceIndex].Name);
-    IniFile.WriteInteger('Record', Format('Input[%d]', [DeviceIndex+1]),
-                        InputDeviceConfig[DeviceIndex].Input);
     IniFile.WriteInteger('Record', Format('Latency[%d]', [DeviceIndex+1]),
                         InputDeviceConfig[DeviceIndex].Latency);
 
